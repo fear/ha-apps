@@ -14,3 +14,9 @@ Abgeleitet von https://github.com/ecohash-co/ha-addon-alloy (MIT, siehe `homelab
 ### Neue Alloy-Version
 `ALLOY_VERSION` und `ALLOY_SHA256` (aus `SHA256SUMS` des Releases) im Dockerfile ändern und `version` in
 `homelab_alloy/config.yaml` erhöhen – HA bietet das Update dann von selbst an.
+
+## Homelab Zerobyte (`homelab_zerobyte`)
+
+Sichert die HA-Ordner (Konfiguration, App-Konfigurationen, eigene Apps, SSL, Share, Media) **nur lesend** mit restic
+über einen Zerobyte-Agenten. Adresse und Anmeldecode stehen nur in den App-Optionen. Versionen und Prüfsummen von
+Agent und restic im Dockerfile, `version` in `config.yaml` erhöhen. Agent und Server nur gemeinsam aktualisieren.

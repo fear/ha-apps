@@ -1,0 +1,14 @@
+#!/usr/bin/with-contenv bash
+# Startet den Zerobyte-Agenten. Anmeldung einmalig mit dem Code aus den App-Optionen (danach dort leeren).
+set -e
+OPT=/data/options.json
+export ZEROBYTE_CONTROLLER_URL=$(jq -r '.zerobyte_url // ""' "$OPT")
+CODE=$(jq -r '.anmeldecode // ""' "$OPT")
+if [ -z "$ZEROBYTE_CONTROLLER_URL" ]; then echo "zerobyte_url fehlt in den App-Optionen"; exec sleep infinity; fi
+if [ ! -s /data/agent.json ] && [ -z "$CODE" ]; then echo "Noch nicht angemeldet: Code aus Zerobyte (Settings → Machines) in anmeldecode eintragen und die App neu starten"; exec sleep infinity; fi
+if [ -n "$CODE" ]; then export ZEROBYTE_AGENT_ENROLLMENT_CODE="$CODE"; fi
+# ein Wurzelordner; die Ordner darin sind eigene Einhängungen → im Job „Stay on one file system“ AUS
+export ZEROBYTE_AGENT_ROOTS='[{"id":"homeassistant","label":"Home Assistant","path":"/quelle","allowBackup":true}]'
+export HOME=/data
+mkdir -p /data/cache
+exec /usr/local/bin/zerobyte-agent run --config /data/agent.json
