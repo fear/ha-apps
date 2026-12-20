@@ -9,6 +9,8 @@ if [ ! -s /data/agent.json ] && [ -z "$CODE" ]; then echo "Noch nicht angemeldet
 if [ -n "$CODE" ]; then export ZEROBYTE_AGENT_ENROLLMENT_CODE="$CODE"; fi
 # ein Wurzelordner; die Ordner darin sind eigene Einhängungen → im Job „Stay on one file system“ AUS
 export ZEROBYTE_AGENT_ROOTS='[{"id":"homeassistant","label":"Home Assistant","path":"/quelle","allowBackup":true}]'
+# fester Host-Name der Stände, unabhängig vom App-Kürzel (das hängt an der Repo-Adresse); Wächter und Restoretest prüfen ihn
+export RESTIC_HOSTNAME=homeassistant
 export HOME=/data
 mkdir -p /data/cache
 exec /usr/local/bin/zerobyte-agent run --config /data/agent.json

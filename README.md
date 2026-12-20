@@ -1,6 +1,6 @@
 # Homelab-Apps für Home Assistant
 
-Quelle: Gitea `homelab/ha-addon-alloy` (intern), gespiegelt nach GitHub, damit der HA-Supervisor das Repository
+Quelle: Gitea `homelab/ha-apps` (intern), gespiegelt nach GitHub `fear/ha-apps`, damit der HA-Supervisor das Repository
 ohne Anmeldung und mit gültigem Zertifikat laden kann. Keine Geheimnisse im Repo (nur Konfiguration und das
 öffentliche Root-Zertifikat der Heim-CA).
 
@@ -19,4 +19,4 @@ Abgeleitet von https://github.com/ecohash-co/ha-addon-alloy (MIT, siehe `homelab
 
 Sichert die HA-Ordner (Konfiguration, App-Konfigurationen, eigene Apps, SSL, Share, Media) **nur lesend** mit restic
 über einen Zerobyte-Agenten. Adresse und Anmeldecode stehen nur in den App-Optionen. Versionen und Prüfsummen von
-Agent und restic im Dockerfile, `version` in `config.yaml` erhöhen. Agent und Server nur gemeinsam aktualisieren.
+Agent und restic im Dockerfile, `version` in `config.yaml` erhöhen. Agent und Server nur gemeinsam aktualisieren. Host-Name der Stände fest `homeassistant` (`RESTIC_HOSTNAME` im Startskript).
