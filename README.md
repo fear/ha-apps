@@ -1,6 +1,6 @@
 # Homelab-Apps für Home Assistant
 
-Quelle: Gitea `homelab/ha-apps` (intern), gespiegelt nach GitHub `fear/ha-apps`, damit der HA-Supervisor das Repository
+Quelle: Gitea `public/ha-apps` (öffentlich lesbar), gespiegelt nach GitHub `fear/ha-apps`, damit der HA-Supervisor das Repository
 ohne Anmeldung und mit gültigem Zertifikat laden kann. Keine Geheimnisse im Repo (nur Konfiguration und das
 öffentliche Root-Zertifikat der Heim-CA).
 
