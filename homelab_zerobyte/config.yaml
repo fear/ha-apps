@@ -2,7 +2,7 @@
 # Version von Agent und restic IMMER gemeinsam mit dem Zerobyte-Server anheben (zu alter Agent = keine Sicherung).
 # Keine Adressen und keine Geheimnisse im Repo (öffentlicher Spiegel): beides steht nur in den App-Optionen.
 name: Homelab Zerobyte
-version: "0.47.0-1"
+version: "0.47.0-2"
 slug: homelab_zerobyte
 description: Sichert die HA-Ordner mit restic auf das eigene Sicherungsziel (Zerobyte-Agent)
 url: https://github.com/
