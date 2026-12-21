@@ -1,15 +1,18 @@
 #!/usr/bin/with-contenv bash
-# Startet den Zerobyte-Agenten. Anmeldung einmalig mit dem Code aus den App-Optionen (danach dort leeren).
+# Starts the Zerobyte agent. The enrollment code is needed once and can be cleared afterwards.
 set -e
 OPT=/data/options.json
 export ZEROBYTE_CONTROLLER_URL=$(jq -r '.zerobyte_url // ""' "$OPT")
-CODE=$(jq -r '.anmeldecode // ""' "$OPT")
-if [ -z "$ZEROBYTE_CONTROLLER_URL" ]; then echo "zerobyte_url fehlt in den App-Optionen"; exec sleep infinity; fi
-if [ ! -s /data/agent.json ] && [ -z "$CODE" ]; then echo "Noch nicht angemeldet: Code aus Zerobyte (Settings → Machines) in anmeldecode eintragen und die App neu starten"; exec sleep infinity; fi
+CODE=$(jq -r '.enrollment_code // ""' "$OPT")
+if [ -z "$ZEROBYTE_CONTROLLER_URL" ]; then echo "zerobyte_url is missing. Enter it in the app options and restart the app."; exec sleep infinity; fi
+if [ ! -s /data/agent.json ] && [ -z "$CODE" ]; then echo "Not connected yet. In Zerobyte, get a connection code under Settings > Organization > Machines, enter it as enrollment_code and restart the app."; exec sleep infinity; fi
 if [ -n "$CODE" ]; then export ZEROBYTE_AGENT_ENROLLMENT_CODE="$CODE"; fi
-# ein Wurzelordner; die Ordner darin sind eigene Einhängungen → im Job „Stay on one file system“ AUS
+# restic uses the system certificates, the agent needs the file as well
+/usr/local/bin/install-ca-certificate
+if [ -s /run/app-ca.pem ]; then export NODE_EXTRA_CA_CERTS=/run/app-ca.pem; fi
+# One root folder. The folders inside are separate mounts, so "Stay on one file system" must be off in the job.
 export ZEROBYTE_AGENT_ROOTS='[{"id":"homeassistant","label":"Home Assistant","path":"/quelle","allowBackup":true}]'
-# fester Host-Name der Stände, unabhängig vom App-Kürzel (das hängt an der Repo-Adresse); Wächter und Restoretest prüfen ihn
+# Fixed host name, independent of the app slug, so all snapshots stay together
 export RESTIC_HOSTNAME=homeassistant
 export HOME=/data
 mkdir -p /data/cache

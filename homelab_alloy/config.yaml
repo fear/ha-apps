@@ -1,12 +1,11 @@
-# Lokale HA-App: HAOS-Journal (Core, Supervisor, Apps) → Loki auf loki.arnold.home
-# Abgeleitet von github.com/ecohash-co/ha-addon-alloy (MIT), angepasst: Label host=ha wie alle Hosts,
-# TLS mit step-ca-Root, UI nur 127.0.0.1 (kein Port), Alloy per SHA256 geprüft.
-# Einbinden: HA → Apps → Store → ⋮ → Repositories → GitHub-URL dieses Repos (Spiegel von Gitea public/ha-apps).
+# Sends the Home Assistant OS journal (Core, Supervisor, apps) to Loki.
+# Based on github.com/ecohash-co/ha-addon-alloy (MIT). Changes: configurable host label, optional root
+# certificate, web interface on 127.0.0.1 only, Alloy checked by SHA-256.
 name: Homelab Alloy
-version: "1.21.3-4"
+version: "1.21.3-5"
 slug: homelab_alloy
-description: HAOS-Journal an Loki (zentrale Logs im Homelab)
-url: https://github.com/
+description: Send the Home Assistant OS journal to your own Loki server
+url: https://github.com/fear/ha-apps
 arch:
   - amd64
 init: false
@@ -14,10 +13,12 @@ startup: services
 boot: auto
 journald: true
 options:
-  loki_url: "https://loki.arnold.home/loki/api/v1/push"
+  loki_url: ""
   host_label: ha
-  journal_max_alter: 12h
+  journal_max_age: 12h
+  ca_certificate: ""
 schema:
-  loki_url: url
+  loki_url: str
   host_label: str
-  journal_max_alter: str
+  journal_max_age: str
+  ca_certificate: str?

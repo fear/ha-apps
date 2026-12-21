@@ -7,11 +7,9 @@ Two small Home Assistant apps (formerly add-ons) for people who run their own ba
 | App | What it does |
 |---|---|
 | [Homelab Zerobyte](homelab_zerobyte/DOCS.md) | Backs up your Home Assistant folders with restic, managed from your own [Zerobyte](https://github.com/nicotsx/zerobyte) server |
-| [Homelab Alloy](#homelab-alloy) | Sends the Home Assistant OS journal to your own Loki server with Grafana Alloy |
+| [Homelab Alloy](homelab_alloy/DOCS.md) | Sends the Home Assistant OS journal to your own Loki server with Grafana Alloy |
 
-Both apps need Home Assistant OS on a 64-bit Intel/AMD machine (`amd64`). They are built on your device during installation, so installing takes a few minutes and needs internet access.
-
-> **Before you install:** both images currently include the maintainer's private root certificate and trust it for TLS connections. Read [Security](homelab_zerobyte/DOCS.md#security) first.
+Both apps can trust your own certificate authority, so they also work with internal servers. They need Home Assistant OS on a 64-bit Intel/AMD machine (`amd64`). They are built on your device during installation, so installing takes a few minutes and needs internet access.
 
 ## Homelab Zerobyte
 
@@ -35,7 +33,7 @@ It works alongside the built-in Home Assistant backup and does not replace it. T
 
 ## Homelab Alloy
 
-Sends the Home Assistant OS journal (Core, Supervisor and all apps) to Loki with Grafana Alloy. You can choose the `host` label. The Alloy version is pinned and verified by SHA-256, and its web interface is only reachable inside the container.
+Sends the Home Assistant OS journal (Core, Supervisor and all apps) to Loki with Grafana Alloy. It detects the log level of many common apps and removes color codes. The [documentation](homelab_alloy/DOCS.md) lists all options.
 
 Based on [ecohash-co/ha-addon-alloy](https://github.com/ecohash-co/ha-addon-alloy) (MIT, see [LICENSE.ecohash](homelab_alloy/LICENSE.ecohash)).
 
@@ -45,5 +43,9 @@ Based on [ecohash-co/ha-addon-alloy](https://github.com/ecohash-co/ha-addon-allo
 - **Zerobyte:** change the agent and restic versions and checksums in the Dockerfile and raise `version` in `homelab_zerobyte/config.yaml`. Update the agent and the Zerobyte server together.
 - `RESTIC_HOSTNAME` stays `homeassistant`, so snapshots keep the same host name.
 - Never commit addresses or secrets. They belong in the app options.
+
+## License
+
+[MIT](LICENSE). The apps download and use Zerobyte (AGPL-3.0), restic (BSD-2-Clause) and Grafana Alloy (Apache-2.0), which keep their own licenses.
 
 These are independent community apps. They are not affiliated with Zerobyte, restic, Grafana Labs or Home Assistant.

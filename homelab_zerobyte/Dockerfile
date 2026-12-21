@@ -4,7 +4,7 @@ FROM ${BUILD_FROM}
 RUN apt-get update && apt-get install -y --no-install-recommends curl jq bzip2 ca-certificates openssh-client \
     && rm -rf /var/lib/apt/lists/*
 
-# Agent und restic fest auf eine Version, Download per SHA256 geprüft (Werte aus den Releases)
+# Agent and restic are pinned and checked by SHA-256 (values from the releases)
 ARG AGENT_VERSION=0.47.0
 ARG AGENT_SHA256=57d6966ae6f4b3c88611cda7259e40c8b763e13dd6e288f046d54549f149a5bb
 ARG RESTIC_VERSION=0.20.0
@@ -18,9 +18,6 @@ RUN set -eux; \
     chmod 755 /usr/local/bin/zerobyte-agent /usr/local/bin/restic; \
     apt-get purge -y bzip2 && apt-get autoremove -y
 
-# Root der step-ca (öffentlich), damit Agent und restic dem eigenen Server vertrauen
-COPY homelab-root-ca.crt /usr/local/share/ca-certificates/homelab-root-ca.crt
-RUN update-ca-certificates
-ENV NODE_EXTRA_CA_CERTS=/usr/local/share/ca-certificates/homelab-root-ca.crt RESTIC_CACHE_DIR=/data/cache
+ENV RESTIC_CACHE_DIR=/data/cache
 
 COPY rootfs /
