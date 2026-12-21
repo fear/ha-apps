@@ -1,10 +1,13 @@
 #!/usr/bin/with-contenv bash
-# Erzeugt die Alloy-Konfiguration aus den App-Optionen (gleiche Labels wie Rolle alloy im Repo felix/ansible)
+# Writes the Alloy configuration from the app options
 set -e
 OPT=/data/options.json
-LOKI_URL=$(jq -r '.loki_url' "$OPT")
+LOKI_URL=$(jq -r '.loki_url // ""' "$OPT")
 HOST_LABEL=$(jq -r '.host_label // "ha"' "$OPT")
-MAX_ALTER=$(jq -r '.journal_max_alter // "12h"' "$OPT")
+MAX_AGE=$(jq -r '.journal_max_age // "12h"' "$OPT")
+rm -f /etc/alloy/config.alloy
+if [ -z "$LOKI_URL" ]; then echo "loki_url is missing. Enter it in the app options and restart the app."; exit 0; fi
+/usr/local/bin/install-ca-certificate
 JOURNAL=/var/log/journal
 if [ ! -d "$JOURNAL" ] || [ -z "$(ls -A "$JOURNAL" 2>/dev/null)" ]; then JOURNAL=/run/log/journal; fi
 mkdir -p /etc/alloy /data/alloy
@@ -41,7 +44,7 @@ loki.relabel "journal" {
     source_labels = ["__journal_syslog_identifier"]
     target_label  = "ident"
   }
-  // Apps (addon_*) und HA Core laufen als Container: Name als Label
+  // Apps (addon_*) and Home Assistant Core run as containers: use the name as label
   rule {
     source_labels = ["__journal_container_name"]
     target_label  = "container"
@@ -50,28 +53,28 @@ loki.relabel "journal" {
 
 loki.source.journal "journal" {
   path          = "${JOURNAL}"
-  max_age       = "${MAX_ALTER}"
+  max_age       = "${MAX_AGE}"
   relabel_rules = loki.relabel.journal.rules
   labels        = { job = "journal" }
   forward_to    = [loki.process.level.receiver]
 }
 ALLOY
-# Level-Erkennung ohne Shell-Ersetzung anhängen (Regex mit Backslashes und $)
+# Append level detection without shell expansion (regex with backslashes and $)
 cat >> /etc/alloy/config.alloy <<'LEVEL'
 
-// Level aus dem Zeileninhalt der Container (HA Core, Supervisor, Apps): stderr meldet journald pauschal
-// als „err“. Erkannte Muster überschreiben das Label level; ohne Muster bleibt es wie von journald.
+// Read the level from the log line (Core, Supervisor, apps), because journald marks all of stderr as "err".
+// Known patterns replace the level label. Without a match, the level from journald stays.
 loki.process "level" {
   forward_to = [loki.write.loki.receiver]
 
-  // Geheimnisse vor Loki maskieren (QS 39): Webhook-ID (App „Webhook Proxy for HA MCP“) und privater Pfad
-  // (App „HA MCP Server“, jede Anfrage). Ersetzt wird nur die Gruppe: „api/webhook/mcp_***“, „/private_***“.
+  // Mask secrets before they reach Loki: the webhook ID of the app "Webhook Proxy for HA MCP" and the private
+  // path of the app "HA MCP Server". Only the group is replaced: "api/webhook/mcp_***", "/private_***".
   stage.replace {
     expression = "(?:api/webhook/mcp_|/private_)([A-Za-z0-9_-]+)"
     replace    = "***"
   }
 
-  // ANSI-Farbcodes entfernen (HA Core, Kuma, Supervisor färben ihre Ausgabe)
+  // Remove ANSI color codes
   stage.match {
     selector = "{container=~\".+\"}"
     stage.replace {
@@ -79,7 +82,7 @@ loki.process "level" {
       replace    = ""
     }
   }
-  // HA Core, Supervisor, ESPHome: „2026-11-11 20:01:55.868+01:00 INFO (MainThread) …“
+  // Core, Supervisor, ESPHome: "2026-11-11 20:01:55.868+01:00 INFO (MainThread) ..."
   stage.match {
     selector = "{container=~\".+\"} |~ \"^[0-9]{4}-[0-9]{2}-[0-9]{2}[ T][0-9:.,+-]+ (DEBUG|INFO|WARNING|ERROR|CRITICAL) \""
     stage.regex { expression = "^\\d{4}-\\d\\d-\\d\\d[ T][0-9:.,+-]+ (?P<lvl>DEBUG|INFO|WARNING|ERROR|CRITICAL) " }
@@ -89,7 +92,7 @@ loki.process "level" {
     }
     stage.labels { values = { level = "lvl" } }
   }
-  // Uptime Kuma: „2026-11-11T20:30:53+01:00 [DOMAIN_EXPIRY] WARN: …“
+  // Uptime Kuma: "2026-11-11T20:30:53+01:00 [DOMAIN_EXPIRY] WARN: ..."
   stage.match {
     selector = "{container=~\".+\"} |~ \"^[^ ]+ [[][A-Z_]+[]] (DEBUG|INFO|WARN|ERROR):\""
     stage.regex { expression = "^\\S+ \\[[A-Z_]+\\] (?P<lvl>DEBUG|INFO|WARN|ERROR):" }
@@ -99,7 +102,7 @@ loki.process "level" {
     }
     stage.labels { values = { level = "lvl" } }
   }
-  // Python-Logging ohne Zeit (ha-mcp): „INFO:httpx:HTTP Request …“
+  // Python logging without a timestamp (ha-mcp): "INFO:httpx:HTTP Request ..."
   stage.match {
     selector = "{container=~\".+\"} |~ \"^(DEBUG|INFO|WARNING|ERROR|CRITICAL):[^ ]\""
     stage.regex { expression = "^(?P<lvl>DEBUG|INFO|WARNING|ERROR|CRITICAL):\\S" }
@@ -109,7 +112,7 @@ loki.process "level" {
     }
     stage.labels { values = { level = "lvl" } }
   }
-  // Zigbee2MQTT u. a.: „[2026-11-11 08:28:15] warning: …“
+  // Zigbee2MQTT and others: "[2026-11-11 08:28:15] warning: ..."
   stage.match {
     selector = "{container=~\".+\"} |~ \"^[[][0-9 :.-]+[]] (debug|info|warning|warn|error):\""
     stage.regex { expression = "^\\[[0-9 :.-]+\\] (?P<lvl>debug|info|warning|warn|error):" }
@@ -119,7 +122,7 @@ loki.process "level" {
     }
     stage.labels { values = { level = "lvl" } }
   }
-  // bashio (viele Community-Apps): „[21:22:19] INFO: …“
+  // bashio (many community apps): "[21:22:19] INFO: ..."
   stage.match {
     selector = "{container=~\".+\"} |~ \"^[[][0-9:]+[]] (TRACE|DEBUG|INFO|NOTICE|WARNING|WARN|ERROR|FATAL):\""
     stage.regex { expression = "^\\[[0-9:]+\\] (?P<lvl>TRACE|DEBUG|INFO|NOTICE|WARNING|WARN|ERROR|FATAL):" }
@@ -129,7 +132,7 @@ loki.process "level" {
     }
     stage.labels { values = { level = "lvl" } }
   }
-  // s6-Overlay beim Start jeder App: „s6-rc: info: service … starting“
+  // s6-overlay at the start of every app: "s6-rc: info: service ... starting"
   stage.match {
     selector = "{container=~\".+\"} |~ \"^s6-rc: (info|warning|error|fatal):\""
     stage.regex { expression = "^s6-rc: (?P<lvl>info|warning|error|fatal):" }
@@ -139,7 +142,7 @@ loki.process "level" {
     }
     stage.labels { values = { level = "lvl" } }
   }
-  // logfmt (Go-Programme): „… level=info …“
+  // logfmt (Go programs): "... level=info ..."
   stage.match {
     selector = "{container=~\".+\"} |~ \"level=(debug|info|warn|warning|error|fatal|crit)( |$)\""
     stage.regex { expression = "level=(?P<lvl>debug|info|warn|warning|error|fatal|crit)( |$)" }
@@ -151,4 +154,4 @@ loki.process "level" {
   }
 }
 LEVEL
-echo "Homelab Alloy: Journal ${JOURNAL} → ${LOKI_URL} (host=${HOST_LABEL})"
+echo "Homelab Alloy: journal ${JOURNAL} -> ${LOKI_URL} (host=${HOST_LABEL})"

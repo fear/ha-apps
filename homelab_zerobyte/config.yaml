@@ -1,11 +1,11 @@
-# Lokale HA-App: sichert die HA-Ordner (nur lesend) mit restic über den Zerobyte-Agenten auf das eigene Sicherungsziel.
-# Version von Agent und restic IMMER gemeinsam mit dem Zerobyte-Server anheben (zu alter Agent = keine Sicherung).
-# Keine Adressen und keine Geheimnisse im Repo (öffentlicher Spiegel): beides steht nur in den App-Optionen.
+# Backs up the Home Assistant folders (read-only) with restic through the Zerobyte agent.
+# Always raise agent and restic together with the Zerobyte server: an outdated agent means no backups.
+# Never commit addresses or secrets. They belong in the app options.
 name: Homelab Zerobyte
-version: "0.47.0-2"
+version: "0.47.0-3"
 slug: homelab_zerobyte
-description: Sichert die HA-Ordner mit restic auf das eigene Sicherungsziel (Zerobyte-Agent)
-url: https://github.com/
+description: Back up your Home Assistant folders with restic and your own Zerobyte server
+url: https://github.com/fear/ha-apps
 arch:
   - amd64
 init: false
@@ -32,7 +32,9 @@ map:
     path: /quelle/media
 options:
   zerobyte_url: ""
-  anmeldecode: ""
+  enrollment_code: ""
+  ca_certificate: ""
 schema:
   zerobyte_url: str
-  anmeldecode: password?
+  enrollment_code: password?
+  ca_certificate: str?

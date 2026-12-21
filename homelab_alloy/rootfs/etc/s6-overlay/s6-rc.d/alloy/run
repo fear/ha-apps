@@ -1,4 +1,6 @@
 #!/usr/bin/with-contenv bash
-# UI/Metriken nur lokal im Container (kein Port nach außen), keine Nutzungsstatistik
+# No configuration means loki_url is missing (see init-alloy)
+if [ ! -s /etc/alloy/config.alloy ]; then exec sleep infinity; fi
+# Web interface and metrics stay inside the container, no usage reporting
 exec /usr/bin/alloy run --disable-reporting --server.http.listen-addr=127.0.0.1:12345 \
     --storage.path=/data/alloy /etc/alloy/config.alloy

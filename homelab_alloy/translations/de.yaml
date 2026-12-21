@@ -1,0 +1,13 @@
+configuration:
+  loki_url:
+    name: "Loki-Adresse"
+    description: "Push-Adresse des Loki-Servers, zum Beispiel https://loki.example.com/loki/api/v1/push"
+  host_label:
+    name: "Host-Label"
+    description: "Wert des Labels host in Loki."
+  journal_max_age:
+    name: "Höchstalter des Journals"
+    description: "Wie weit das Journal beim ersten Start zurückgelesen wird, zum Beispiel 12h."
+  ca_certificate:
+    name: "Root-Zertifikat"
+    description: "Nur bei eigener Zertifizierungsstelle. Root-Zertifikat im PEM-Format, mit BEGIN- und END-Zeile. Niemals einen privaten Schlüssel eintragen."

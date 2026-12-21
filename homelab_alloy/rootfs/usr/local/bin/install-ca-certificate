@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Trusts the root certificate from the app option ca_certificate, in addition to the public ones.
+# Accepts PEM with or without line breaks, because the options form drops them.
+set -e
+STORE=/usr/local/share/ca-certificates
+BUNDLE=/run/app-ca.pem
+rm -f "$STORE"/app-custom-*.crt "$BUNDLE"
+TEXT=$(jq -r '.ca_certificate // ""' /data/options.json | tr -d '[:space:]')
+if [ -n "$TEXT" ]; then
+    N=0
+    while IFS= read -r BODY; do
+        N=$((N + 1))
+        FILE="$STORE/app-custom-$N.crt"
+        { echo "-----BEGIN CERTIFICATE-----"; echo "$BODY" | fold -w 64; echo "-----END CERTIFICATE-----"; } > "$FILE"
+        if SUBJECT=$(openssl x509 -in "$FILE" -noout -subject 2>/dev/null); then
+            echo "Trusting certificate from ca_certificate: $SUBJECT"
+            cat "$FILE" >> "$BUNDLE"
+        else
+            echo "ERROR: certificate $N in ca_certificate is not valid and is ignored."
+            rm -f "$FILE"
+        fi
+    done < <(grep -oP -- '-----BEGINCERTIFICATE-----\K[A-Za-z0-9+/=]+(?=-----ENDCERTIFICATE-----)' <<< "$TEXT")
+    if [ "$N" -eq 0 ]; then echo "ERROR: ca_certificate contains no PEM certificate and is ignored."; fi
+fi
+update-ca-certificates --fresh > /dev/null 2>&1

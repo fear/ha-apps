@@ -1,0 +1,10 @@
+configuration:
+  zerobyte_url:
+    name: "Zerobyte address"
+    description: "HTTPS address of your Zerobyte server, for example https://zerobyte.example.com"
+  enrollment_code:
+    name: "Connection code"
+    description: "From Zerobyte under Settings > Organization > Machines. Needed once, clear it after the machine is online."
+  ca_certificate:
+    name: "Root certificate"
+    description: "Only for your own certificate authority. Root certificate in PEM format, including the BEGIN and END lines. Never enter a private key."

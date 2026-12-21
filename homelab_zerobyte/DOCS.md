@@ -24,9 +24,9 @@ The app makes these folders available to Zerobyte, all read-only:
 ## Requirements
 
 - Home Assistant OS on a 64-bit Intel/AMD machine (`amd64`). A Raspberry Pi or other ARM device is not supported.
-- A Zerobyte **server**, not the desktop app, in the same release as this app. App version `0.47.0-2` contains agent `0.47.0`.
+- A Zerobyte **server**, not the desktop app, in the same release as this app. App version `0.47.0-3` contains agent `0.47.0`.
 - `ENABLE_REMOTE_AGENTS=true` set on the Zerobyte server.
-- An HTTPS address for the Zerobyte server that Home Assistant can reach, with a publicly trusted certificate such as Let's Encrypt. Behind a reverse proxy, WebSocket forwarding must be allowed.
+- An HTTPS address for the Zerobyte server that Home Assistant can reach. Its certificate can come from a public authority such as Let's Encrypt or from your own (see `ca_certificate`). Behind a reverse proxy, WebSocket forwarding must be allowed.
 - A repository that Home Assistant can reach directly over the network, for example S3, a restic REST server or SFTP. Local and rclone repositories on the Zerobyte server do not work with remote agents.
 
 The [Zerobyte guide to remote agents](https://github.com/nicotsx/zerobyte/blob/main/apps/docs/content/docs/guides/remote-agents.mdx) explains the server side.
@@ -36,15 +36,16 @@ The [Zerobyte guide to remote agents](https://github.com/nicotsx/zerobyte/blob/m
 1. In Home Assistant, open the app store, choose **⋮ → Repositories** and add `https://github.com/fear/ha-apps`.
 2. Install **Homelab Zerobyte**. The app is built on your device, which takes a few minutes.
 3. In Zerobyte, open **Settings → Organization → Machines**, click **Connect machine** and enter a name. Copy the connection code. It works once and expires after 15 minutes.
-4. In Home Assistant, open the app's **Configuration** tab, fill in both options and save:
+4. In Home Assistant, open the app's **Configuration** tab, fill in the options and save:
 
    | Option | Value |
    |---|---|
    | `zerobyte_url` | Address of your Zerobyte server, for example `https://zerobyte.example.com` |
-   | `anmeldecode` | The connection code from step 3 |
+   | `enrollment_code` | The connection code from step 3 |
+   | `ca_certificate` | Only for your own certificate authority: its root certificate in PEM format, including the `BEGIN` and `END` lines. Otherwise leave it empty. |
 
 5. Start the app. In Zerobyte, the machine changes to **Online** and shows the allowed location **Home Assistant**.
-6. Clear `anmeldecode` and save. The app has stored its own credential and no longer needs the code.
+6. Clear `enrollment_code` and save. The app has stored its own credential and no longer needs the code.
 
 ## Create the backup job
 
@@ -81,7 +82,7 @@ Before you update your Zerobyte server, check that this app is available for the
 
 ## Security
 
-- **Included root certificate:** the image contains the maintainer's private root certificate (`homelab-root-ca.crt`) and trusts it. Whoever controls that certificate authority could impersonate your Zerobyte server or repository to this app. If you don't want that, use your own copy of this repository and remove the certificate and the lines that use it from the `Dockerfile`, or replace it with your own root certificate.
+- **Certificates:** the app checks the certificates of your Zerobyte server and repository. It trusts public certificate authorities and the one you enter in `ca_certificate`. Enter only the root certificate there, never a private key.
 - **Sensitive content:** your backups contain passwords, access tokens and private keys, for example from `secrets.yaml`, `.storage` and `ssl`. restic encrypts them, so protect the repository password.
 - **Repository access:** the agent receives the repository credentials when a job runs. Use a separate repository and separate credentials for Home Assistant. An append-only restic REST server also protects existing backups if Home Assistant is ever compromised.
 - **Verified downloads:** the Zerobyte agent and restic are pinned to fixed versions and checked by SHA-256 during the build.
@@ -93,14 +94,15 @@ Check the app's **Log** tab first.
 
 | Problem | Solution |
 |---|---|
-| `zerobyte_url fehlt in den App-Optionen` | The server address is missing. Fill in `zerobyte_url` and restart the app. |
-| `Noch nicht angemeldet …` | The app is not connected yet. Enter a new connection code in `anmeldecode` and restart the app. |
+| `zerobyte_url is missing` | Fill in `zerobyte_url` and restart the app. |
+| `Not connected yet` | Enter a new connection code in `enrollment_code` and restart the app. |
 | Connection code rejected | The code has expired or was already used. Get a new one under **Machines** in Zerobyte. |
-| Certificate error | The server must have a publicly trusted certificate. For your own certificate authority, see [Security](#security). |
+| `unable to verify the first certificate` | Your server uses a certificate from your own authority. Enter its root certificate in `ca_certificate`. |
+| `ca_certificate contains no PEM certificate` or `is not valid` | Copy the whole certificate again, including the `BEGIN` and `END` lines. |
 | Machine stays offline | Check that your reverse proxy forwards WebSocket connections to `/api/v1/agents/connect`. |
 | Backup is almost empty | Switch off **Stay on one file system** in the backup job. |
 | **Update required** in Zerobyte | Update the app and the server to the same release. |
-| You changed `zerobyte_url`, but nothing happens | The address is saved when the app connects. In Zerobyte, choose **Get connection command** for this machine and enter the new code in `anmeldecode`. |
+| You changed `zerobyte_url`, but nothing happens | The address is saved when the app connects. In Zerobyte, choose **Get connection command** for this machine and enter the new code in `enrollment_code`. |
 
 ## About
 

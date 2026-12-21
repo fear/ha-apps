@@ -4,7 +4,7 @@ FROM ${BUILD_FROM}
 RUN apt-get update && apt-get install -y --no-install-recommends curl jq unzip ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-# Alloy fest auf eine Version, Download per SHA256 geprüft (Werte aus SHA256SUMS des Releases)
+# Alloy is pinned and checked by SHA-256 (value from the release's SHA256SUMS)
 ARG ALLOY_VERSION=1.21.3
 ARG ALLOY_SHA256=50d23af2d0f98c00beac6ce9a365693e60f87fb76b6cad6fe1d161e80588af6d
 RUN set -eux; \
@@ -13,9 +13,5 @@ RUN set -eux; \
     unzip /tmp/alloy.zip -d /tmp/alloy; \
     install -m 0755 /tmp/alloy/alloy-linux-amd64 /usr/bin/alloy; \
     rm -rf /tmp/alloy.zip /tmp/alloy
-
-# Root der step-ca (öffentlich), damit Alloy loki.arnold.home vertraut
-COPY homelab-root-ca.crt /usr/local/share/ca-certificates/homelab-root-ca.crt
-RUN update-ca-certificates
 
 COPY rootfs /
