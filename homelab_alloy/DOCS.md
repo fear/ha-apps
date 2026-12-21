@@ -27,7 +27,7 @@ This app reads the Home Assistant OS journal and sends it to your Loki server wi
 |---|---|
 | `host` | The value of `host_label` |
 | `job` | Always `journal` |
-| `container` | Container name, for example `homeassistant` or `addon_core_mosquitto` |
+| `container` | Container name, for example `homeassistant` or `app_core_mosquitto` |
 | `unit` | systemd unit |
 | `ident` | Syslog identifier |
 | `level` | Log level, read from the log line where possible |
