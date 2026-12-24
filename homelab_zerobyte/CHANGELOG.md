@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.47.1-1
+
+- Updated the Zerobyte agent to 0.47.1 (matches Zerobyte server 0.47.1).
+
 ## 0.47.0-3
 
 - **Action needed if your server uses your own certificate authority:** the image no longer contains a private root certificate. Enter yours in the new option `ca_certificate`.

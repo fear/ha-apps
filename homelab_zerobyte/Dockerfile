@@ -5,8 +5,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl jq bzip2 c
     && rm -rf /var/lib/apt/lists/*
 
 # Agent and restic are pinned and checked by SHA-256 (values from the releases)
-ARG AGENT_VERSION=0.47.0
-ARG AGENT_SHA256=57d6966ae6f4b3c88611cda7259e40c8b763e13dd6e288f046d54549f149a5bb
+ARG AGENT_VERSION=0.47.1
+ARG AGENT_SHA256=db347aa69384ba752c8356fb6e8c56fcb67d889c658d5f65b919ec34d02c77f8
 ARG RESTIC_VERSION=0.20.0
 ARG RESTIC_SHA256=0ccd9fa7885074a24603b051e01bf9bd8b5e45d6a1791e9d9887e9e9372107f7
 RUN set -eux; \

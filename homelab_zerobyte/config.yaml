@@ -2,7 +2,7 @@
 # Always raise agent and restic together with the Zerobyte server: an outdated agent means no backups.
 # Never commit addresses or secrets. They belong in the app options.
 name: Homelab Zerobyte
-version: "0.47.0-3"
+version: "0.47.1-1"
 slug: homelab_zerobyte
 description: Back up your Home Assistant folders with restic and your own Zerobyte server
 url: https://github.com/fear/ha-apps
